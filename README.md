@@ -15,6 +15,59 @@ This project focuses on production-grade fundamentals: traceability, metadata, e
 - Structure-aware chunking + metadata
 - Chunk validation
 
+##Architecture Diagram
+
+                ┌──────────────────────────────┐
+                │      data/raw (PDFs)         │
+                └──────────────┬───────────────┘
+                               │
+                               ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 2: Ingestion (DONE)                    │
+        │ PyMuPDF → page-level extraction            │
+        │ Output: data/processed/*.jsonl (pages)     │
+        └──────────────┬─────────────────────────────┘
+                       │
+                       ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 3: Chunking (NEXT)                      │
+        │ page text → semantic chunks + overlap       │
+        │ preserve: document_id, page_number          │
+        │ Output: data/processed/*_chunks.jsonl       │
+        └──────────────┬─────────────────────────────┘
+                       │
+                       ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 4: Embeddings + Vector Store            │
+        │ chunk text → embeddings                     │
+        │ store in Chroma (or other) with metadata    │
+        └──────────────┬─────────────────────────────┘
+                       │
+                       ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 5: Retrieval                             │
+        │ query → retrieve top-k chunks + filters      │
+        │ Output: relevant context + citations         │
+        └──────────────┬─────────────────────────────┘
+                       │
+                       ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 6: RAG Answering                         │
+        │ prompt packing + LLM answer                  │
+        │ Output: grounded answer + cited pages        │
+        └──────────────┬─────────────────────────────┘
+                       │
+                       ▼
+        ┌────────────────────────────────────────────┐
+        │ Day 7+: Quality + Production Signals         │
+        │ Evaluation (RAGAS / judge)                   │
+        │ Observability (Phoenix traces, cost/latency) │
+        │ Docker + API security                         │
+        └────────────────────────────────────────────┘
+
+
+
+
 2) Retrieval & Generation
 - Embeddings + Vector DB
 - Retriever (top-k + metadata filters)
@@ -52,3 +105,50 @@ This project focuses on production-grade fundamentals: traceability, metadata, e
 ## How to run (coming soon)
 - Create `.env` from `.env.example`
 - `docker-compose up --build`
+
+
+
+
+# Napoleon Hill RAG (Local)
+
+A minimal Retrieval-Augmented Generation (RAG) app that answers questions grounded in *Grow Rich! With Peace of Mind* by Napoleon Hill.
+
+## How it works
+PDF → chunking → embeddings → FAISS vector index → retrieve top-k chunks → LLM answers using ONLY retrieved context (with citations)
+
+## Run locally
+
+### 1) Setup
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+
+
+## Why this project matters
+This project demonstrates a complete RAG pipeline:
+- document preprocessing
+- vector indexing
+- similarity retrieval
+- grounded generation with citations
+- hallucination control
+
+The focus is correctness and explainability rather than UI polish.
+
+
+## Architecture
+
+PDF  
+↓  
+Chunking + metadata  
+↓  
+OpenAI embeddings  
+↓  
+FAISS vector index  
+↓  
+Top-k retrieval  
+↓  
+LLM (grounded prompt)  
+↓  
+Answer + citations

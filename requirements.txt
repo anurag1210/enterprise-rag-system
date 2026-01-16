@@ -1,0 +1,7 @@
+pymupdf
+langchain_core
+langchain_openai
+langchain_community
+langchain_community.vectorestores
+faiss-cpu
+streamlit
